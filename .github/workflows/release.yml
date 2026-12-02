@@ -1,4 +1,3 @@
-$workflow = @'
 name: Build Cross-Platform Installers
 
 on:
@@ -65,7 +64,8 @@ jobs:
       - name: Package Inno Setup Installer
         run: |
           choco install innosetup -y
-          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+        shell: cmd
       - name: Upload Windows Installer
         uses: softprops/action-gh-release@v2
         with:
@@ -91,6 +91,3 @@ jobs:
           tag_name: ${{ github.event.inputs.tag || github.ref_name }}
           files: UniversalController-*-macOS.dmg
           prerelease: true
-'@ -replace "`r`n", "`n"
-
-[System.IO.File]::WriteAllText("D:\Universal-Controller\.github\workflows\release.yml", $workflow, [System.Text.UTF8Encoding]::new($false))
