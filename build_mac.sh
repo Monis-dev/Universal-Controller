@@ -28,8 +28,10 @@ pyinstaller --noconfirm --onedir --windowed \
 /usr/libexec/PlistBuddy -c "Set :NSCameraUsageDescription 'Universal Controller needs camera access to track hand gestures.'" \
   "dist/UniversalController.app/Contents/Info.plist"
 
+codesign --force --deep --sign - "dist/UniversalController.app"
+
 mkdir -p dist/dmg
-cp -r "dist/UniversalController.app" dist/dmg/
+cp -R "dist/UniversalController.app" dist/dmg/
 ln -s /Applications dist/dmg/Applications
 
 hdiutil create -volname "Universal Controller" \
