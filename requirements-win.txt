@@ -1,0 +1,4 @@
+-r requirements-base.txt
+pywin32==312
+uiautomation==2.0.29
+comtypes==1.4.16
