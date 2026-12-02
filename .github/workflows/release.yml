@@ -1,15 +1,33 @@
+$workflow = @'
 name: Build Cross-Platform Installers
 
 on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Platform to build'
+        required: true
+        default: 'macos'
+        type: choice
+        options:
+          - macos
+          - windows
+          - all
+      tag:
+        description: 'Release tag to attach the installer to'
+        required: true
+        default: 'v0.1.0-alpha'
+        type: string
 
 permissions:
   contents: write
 
 jobs:
   build-windows:
+    if: github.event_name == 'push' || github.event.inputs.target == 'windows' || github.event.inputs.target == 'all'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -51,11 +69,13 @@ jobs:
       - name: Upload Windows Installer
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
           files: dist_installer/*.exe
           prerelease: true
 
   build-macos:
-    runs-on: macos-latest
+    if: github.event_name == 'push' || github.event.inputs.target == 'macos' || github.event.inputs.target == 'all'
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -68,5 +88,9 @@ jobs:
       - name: Upload macOS Installer
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
           files: UniversalController-*-macOS.dmg
           prerelease: true
+'@ -replace "`r`n", "`n"
+
+[System.IO.File]::WriteAllText("D:\Universal-Controller\.github\workflows\release.yml", $workflow, [System.Text.UTF8Encoding]::new($false))
