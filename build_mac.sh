@@ -12,6 +12,7 @@ pyinstaller --noconfirm --onedir --windowed \
   --add-data "*.py:." \
   --add-data "core:core" \
   --add-data "modes:modes" \
+  --collect-all "cv2" \
   --collect-data "mediapipe" \
   --collect-binaries "mediapipe" \
   --collect-data "wordfreq" \
